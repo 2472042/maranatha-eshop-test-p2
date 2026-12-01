@@ -1,18 +1,13 @@
 import { describe, test, expect, beforeAll } from "bun:test";
 import type { Pool } from "mysql2/promise";
 import { createPool } from "mysql2/promise";
-import { runMigrations } from "../src/db/migrate";
-import { seed } from "../src/seed";
+import { setupTestDb, getTestPool, resetToSeed } from "./setup";
 
-const TEST_URL = "mysql://root:root@localhost:3308/maranatha_test";
-
-let pool: Pool;
+let pool: ReturnType<typeof getTestPool>;
 
 beforeAll(async () => {
-  process.env.DATABASE_URL = TEST_URL;
-  await runMigrations();
-  await seed();
-  pool = createPool(TEST_URL);
+  await setupTestDb();
+  pool = getTestPool();
 });
 
 type CountRow = { c: number };
@@ -48,7 +43,7 @@ describe("db schema + seed", () => {
   });
 
   test("seed is idempotent", async () => {
-    await seed();
+    await resetToSeed();
     const [rows] = await pool.query<CountRow[]>("SELECT COUNT(*) AS c FROM products");
     expect(rows[0]!.c).toBe(8);
   });

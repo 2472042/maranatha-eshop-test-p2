@@ -5,9 +5,10 @@ import { adminAuthRoutes } from "./routes/admin-auth";
 import { memberAuthRoutes } from "./routes/member-auth";
 import { orderRoutes } from "./routes/orders";
 import { adminOrderRoutes } from "./routes/admin-orders";
+import { adminProductRoutes, type AdminProductDeps } from "./routes/admin-products";
 import { requireAdmin } from "./lib/auth";
 
-export function buildApp(deps: AppDeps): Hono {
+export function buildApp(deps: AdminProductDeps): Hono {
   const app = new Hono();
 
   app.get("/health", (c) => c.json({ ok: true }));
@@ -21,6 +22,7 @@ export function buildApp(deps: AppDeps): Hono {
 
   app.use("/api/admin/*", requireAdmin(deps.env));
   app.route("/api", adminOrderRoutes(deps));
+  app.route("/api", adminProductRoutes(deps));
 
   return app;
 }

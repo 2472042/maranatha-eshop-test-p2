@@ -1,24 +1,17 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import type { Pool } from "mysql2/promise";
-import { createPool } from "mysql2/promise";
-import { runMigrations } from "../src/db/migrate";
-import { seed } from "../src/seed";
+import { setupTestDb, getTestPool, teardownTestDb, resetToSeed } from "./setup";
 import { buildApp } from "../src/app";
 import type { Env } from "../src/env";
 
-const TEST_URL = "mysql://root:root@localhost:3308/maranatha_test";
-
-let pool: Pool;
+let pool: ReturnType<typeof getTestPool>;
 
 beforeAll(async () => {
-  process.env.DATABASE_URL = TEST_URL;
-  await runMigrations();
-  await seed();
-  pool = createPool({ uri: TEST_URL, allowPublicKeyRetrieval: true });
+  await setupTestDb();
+  pool = getTestPool();
 });
 
 afterAll(async () => {
-  await pool.end();
+  await teardownTestDb();
 });
 
 const env: Env = {
@@ -37,6 +30,7 @@ const env: Env = {
 
 describe("GET /api/products", () => {
   test("returns only active products", async () => {
+    await resetToSeed(); // buang sisa produk dari test file lain
     const app = buildApp({ pool, env });
     const res = await app.request("/api/products");
     expect(res.status).toBe(200);

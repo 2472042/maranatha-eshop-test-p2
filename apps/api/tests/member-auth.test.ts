@@ -1,25 +1,18 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import type { Pool } from "mysql2/promise";
-import { createPool } from "mysql2/promise";
-import { runMigrations } from "../src/db/migrate";
-import { seed } from "../src/seed";
+import { setupTestDb, getTestPool, teardownTestDb, resetToSeed } from "./setup";
 import { buildApp } from "../src/app";
 import { memberToken, MEMBER_COOKIE } from "../src/lib/member-session";
 import type { Env } from "../src/env";
 
-const TEST_URL = "mysql://root:root@localhost:3308/maranatha_test";
-
-let pool: Pool;
+let pool: ReturnType<typeof getTestPool>;
 
 beforeAll(async () => {
-  process.env.DATABASE_URL = TEST_URL;
-  await runMigrations();
-  await seed();
-  pool = createPool({ uri: TEST_URL, allowPublicKeyRetrieval: true });
+  await setupTestDb();
+  pool = getTestPool();
 });
 
 afterAll(async () => {
-  await pool.end();
+  await teardownTestDb();
 });
 
 const env: Env = {
@@ -97,16 +90,17 @@ describe("member auth", () => {
   });
 
   test("me without cookie -> 401; with cookie -> profile", async () => {
+    const demoId = await resetToSeed();
     const app = buildApp({ pool, env });
     const noCookie = await app.request("/api/auth/me");
     expect(noCookie.status).toBe(401);
 
     const res = await app.request("/api/auth/me", {
-      headers: { cookie: `${MEMBER_COOKIE}=${memberToken(env.adminSessionSecret, 1)}` },
+      headers: { cookie: `${MEMBER_COOKIE}=${memberToken(env.adminSessionSecret, demoId)}` },
     });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { id: number; name: string };
-    expect(body.id).toBe(1);
+    expect(body.id).toBe(demoId);
     expect(body.name).toBe("Member Demo");
   });
 

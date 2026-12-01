@@ -1,25 +1,20 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
 import type { Pool } from "mysql2/promise";
 import { createPool } from "mysql2/promise";
-import { runMigrations } from "../src/db/migrate";
-import { seed } from "../src/seed";
+import { setupTestDb, getTestPool, teardownTestDb, resetToSeed } from "./setup";
 import { buildApp } from "../src/app";
 import { memberToken, MEMBER_COOKIE } from "../src/lib/member-session";
 import type { Env } from "../src/env";
 
-const TEST_URL = "mysql://root:root@localhost:3308/maranatha_test";
-
-let pool: Pool;
+let pool: ReturnType<typeof getTestPool>;
 
 beforeAll(async () => {
-  process.env.DATABASE_URL = TEST_URL;
-  await runMigrations();
-  await seed();
-  pool = createPool({ uri: TEST_URL, allowPublicKeyRetrieval: true });
+  await setupTestDb();
+  pool = getTestPool();
 });
 
 afterAll(async () => {
-  await pool.end();
+  await teardownTestDb();
 });
 
 const env: Env = {
@@ -108,13 +103,14 @@ describe("POST /api/orders", () => {
   });
 
   test("member session links order to member", async () => {
+    const demoId = await resetToSeed();
     const app = buildApp({ pool, env });
     const products = await getProducts();
     const res = await app.request("/api/orders", {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        cookie: `${MEMBER_COOKIE}=${memberToken(env.adminSessionSecret, 1)}`,
+        cookie: `${MEMBER_COOKIE}=${memberToken(env.adminSessionSecret, demoId)}`,
       },
       body: JSON.stringify({
         ...validCustomer,
@@ -125,7 +121,7 @@ describe("POST /api/orders", () => {
     const [rows] = await pool.query<{ member_id: number | null }[]>(
       "SELECT member_id FROM orders ORDER BY id DESC LIMIT 1"
     );
-    expect(rows[0]!.member_id).toBe(1);
+    expect(rows[0]!.member_id).toBe(demoId);
   });
 
   test("unknown product -> 400 PRODUCT_UNAVAILABLE", async () => {
