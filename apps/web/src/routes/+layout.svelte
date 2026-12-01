@@ -1,5 +1,7 @@
 <script lang="ts">
 	import '../app.css';
+	import { cart } from '#lib/stores/cart.svelte.ts';
+
 	let { children } = $props();
 </script>
 
@@ -11,7 +13,12 @@
 				<a href="/" class="hover:underline">Home</a>
 				<a href="/products" class="hover:underline">Produk</a>
 				<a href="/cart" class="hover:underline">
-					Cart <span data-testid="cart-badge" class="rounded-full bg-neutral-900 px-2 py-0.5 text-xs text-white">0</span>
+					Cart
+					{#if cart.count > 0}
+						<span data-testid="cart-badge" class="rounded-full bg-neutral-900 px-2 py-0.5 text-xs text-white">
+							{cart.count}
+						</span>
+					{/if}
 				</a>
 			</nav>
 		</div>
