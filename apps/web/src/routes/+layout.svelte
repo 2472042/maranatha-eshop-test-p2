@@ -1,8 +1,13 @@
 <script lang="ts">
 	import '../app.css';
 	import { cart } from '#lib/stores/cart.svelte.ts';
+	import { member } from '#lib/stores/member.svelte.ts';
 
 	let { children } = $props();
+
+	$effect(() => {
+		void member.refresh();
+	});
 </script>
 
 <div class="min-h-screen bg-white text-neutral-900">
@@ -20,6 +25,14 @@
 						</span>
 					{/if}
 				</a>
+				{#if member.checked && member.profile}
+					<span class="text-neutral-700">{member.profile.name}</span>
+					<button type="button" onclick={() => member.logout()} class="text-neutral-500 hover:underline">
+						Logout
+					</button>
+				{:else if member.checked}
+					<a href="/login" class="hover:underline">Login</a>
+				{/if}
 			</nav>
 		</div>
 	</header>

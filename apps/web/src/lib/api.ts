@@ -35,3 +35,47 @@ export async function createOrder(
 	if (res.ok && body.code) return { ok: true, code: body.code };
 	return { ok: false, error: body.error ?? 'INTERNAL', items: body.items };
 }
+
+export interface MemberProfile {
+	id: number;
+	name: string;
+}
+
+export async function getMe(): Promise<MemberProfile | null> {
+	const res = await fetch('/api/auth/me');
+	if (!res.ok) return null;
+	return (await res.json()) as MemberProfile;
+}
+
+export async function registerMember(
+	name: string,
+	email: string,
+	password: string
+): Promise<{ ok: true; profile: MemberProfile } | { ok: false; error: string }> {
+	const res = await fetch('/api/auth/register', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ name, email, password })
+	});
+	const body = (await res.json()) as { id?: number; name?: string; error?: string };
+	if (res.ok) return { ok: true, profile: { id: body.id!, name: body.name! } };
+	return { ok: false, error: body.error ?? 'INTERNAL' };
+}
+
+export async function loginMember(
+	email: string,
+	password: string
+): Promise<{ ok: true; name: string } | { ok: false; error: string }> {
+	const res = await fetch('/api/auth/login', {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ email, password })
+	});
+	const body = (await res.json()) as { name?: string; error?: string };
+	if (res.ok) return { ok: true, name: body.name! };
+	return { ok: false, error: body.error ?? 'INTERNAL' };
+}
+
+export async function logoutMember(): Promise<void> {
+	await fetch('/api/auth/logout', { method: 'POST' });
+}
