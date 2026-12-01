@@ -1,0 +1,25 @@
+<script lang="ts">
+	import '../app.css';
+	let { children } = $props();
+</script>
+
+<div class="min-h-screen bg-white text-neutral-900">
+	<header class="sticky top-0 z-10 border-b border-neutral-200 bg-white/90 backdrop-blur">
+		<div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+			<a href="/" class="text-lg font-bold tracking-tight">Maranatha</a>
+			<nav class="flex items-center gap-4 text-sm">
+				<a href="/" class="hover:underline">Home</a>
+				<a href="/products" class="hover:underline">Produk</a>
+				<a href="/cart" class="hover:underline">
+					Cart <span data-testid="cart-badge" class="rounded-full bg-neutral-900 px-2 py-0.5 text-xs text-white">0</span>
+				</a>
+			</nav>
+		</div>
+	</header>
+	<main class="mx-auto max-w-6xl px-4 py-8">
+		{@render children()}
+	</main>
+	<footer class="border-t border-neutral-200 py-6 text-center text-xs text-neutral-500">
+		© Maranatha — demo toko online
+	</footer>
+</div>
