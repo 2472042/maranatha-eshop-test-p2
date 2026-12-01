@@ -79,3 +79,52 @@ export async function loginMember(
 export async function logoutMember(): Promise<void> {
 	await fetch('/api/auth/logout', { method: 'POST' });
 }
+
+export interface AdminOrder {
+	id: number;
+	code: string;
+	status: string;
+	total: number;
+	customerName: string;
+	customerEmail: string;
+	shippingAddress: string;
+	createdAt: string;
+	items: { productName: string; qty: number; lineTotal: number }[];
+}
+
+async function get<T>(url: string): Promise<T> {
+	const res = await fetch(url);
+	if (!res.ok) throw new Error(`HTTP ${res.status}`);
+	return (await res.json()) as T;
+}
+
+/** Cookie-based: server melakukan proxy /api -> API internal dengan forward cookie. */
+export const admin = {
+	async login(password: string): Promise<boolean> {
+		const res = await fetch('/api/admin/login', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ password })
+		});
+		return res.ok;
+	},
+	async logout(): Promise<void> {
+		await fetch('/api/admin/logout', { method: 'POST' });
+	},
+	async me(): Promise<boolean> {
+		const res = await fetch('/api/admin/me');
+		return res.ok;
+	},
+	async listPending(): Promise<AdminOrder[]> {
+		const body = await get<{ items: AdminOrder[] }>('/api/admin/orders?status=pending');
+		return body.items;
+	},
+	async approve(id: number): Promise<{ ok: true } | { ok: false; error: string }> {
+		const res = await fetch(`/api/admin/orders/${id}/approve`, { method: 'POST' });
+		return res.ok ? { ok: true } : { ok: false, error: 'INVALID_STATE' };
+	},
+	async cancel(id: number): Promise<{ ok: true } | { ok: false; error: string }> {
+		const res = await fetch(`/api/admin/orders/${id}/cancel`, { method: 'POST' });
+		return res.ok ? { ok: true } : { ok: false, error: 'INVALID_STATE' };
+	}
+};
