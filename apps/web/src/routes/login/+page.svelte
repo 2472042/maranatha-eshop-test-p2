@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { loginMember } from '#lib/api.ts';
+	import { member } from '#lib/stores/member.svelte.ts';
 	import { goto } from '$app/navigation';
 
 	let email = $state('');
@@ -14,6 +15,7 @@
 		const result = await loginMember(email, password);
 		submitting = false;
 		if (result.ok) {
+			await member.refresh();
 			goto('/');
 		} else {
 			error = result.error === 'WRONG_CREDENTIALS' ? 'Email atau password salah.' : 'Terjadi kesalahan.';

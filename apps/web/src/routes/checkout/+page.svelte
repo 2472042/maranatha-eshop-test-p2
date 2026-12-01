@@ -5,7 +5,7 @@
 	import { goto } from '$app/navigation';
 	import type { Product } from 'shared';
 
-	const SHIPPING_FEE = Number(process.env.PUBLIC_SHIPPING_FLAT_FEE ?? 15000);
+	const SHIPPING_FEE = 15000;
 
 	let products = $state<Product[]>([]);
 	let name = $state('');

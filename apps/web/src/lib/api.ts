@@ -1,6 +1,8 @@
 import type { Product, Order, CreateOrderInput } from 'shared';
+import { browser } from '$app/env';
 
-const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:8787';
+// SSR: langsung ke API internal. Browser: selalu lewat /api (proxy dev, reverse proxy prod).
+const API_INTERNAL_URL = browser ? '' : (process.env.API_INTERNAL_URL ?? 'http://localhost:8787');
 
 /** Fetch untuk SSR (server-side): langsung ke API internal. */
 export async function loadProducts(): Promise<Product[]> {

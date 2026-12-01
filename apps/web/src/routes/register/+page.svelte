@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { registerMember } from '#lib/api.ts';
+	import { member } from '#lib/stores/member.svelte.ts';
 	import { goto } from '$app/navigation';
 
 	let name = $state('');
@@ -15,6 +16,7 @@
 		const result = await registerMember(name, email, password);
 		submitting = false;
 		if (result.ok) {
+			await member.refresh();
 			goto('/');
 		} else if (result.error === 'EMAIL_TAKEN') {
 			error = 'Email sudah terdaftar.';
