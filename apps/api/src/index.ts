@@ -1,8 +1,12 @@
-import { Hono } from "hono";
+import { buildApp } from "./app";
+import { createDb } from "./db/client";
+import { envFromProcess } from "./env";
 
-const app = new Hono();
+const dbUrl = process.env.DATABASE_URL;
+if (!dbUrl) throw new Error("DATABASE_URL is required");
+const { pool } = createDb(dbUrl);
 
-app.get("/health", (c) => c.json({ ok: true }));
+const app = buildApp({ pool, env: envFromProcess() });
 
 const port = Number(process.env.API_PORT ?? 8787);
 
