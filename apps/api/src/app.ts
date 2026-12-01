@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { AppDeps } from "./routes/products";
 import { productRoutes } from "./routes/products";
 import { adminAuthRoutes } from "./routes/admin-auth";
+import { memberAuthRoutes } from "./routes/member-auth";
 import { requireAdmin } from "./lib/auth";
 
 export function buildApp(deps: AppDeps): Hono {
@@ -9,6 +10,7 @@ export function buildApp(deps: AppDeps): Hono {
 
   app.get("/health", (c) => c.json({ ok: true }));
   app.route("/api", productRoutes(deps));
+  app.route("/api", memberAuthRoutes(deps));
 
   // login/logout/me dilindungi middleware, tapi /api/admin/login harus tetap terbuka:
   // middleware dipasang di app utama, sedangkan login/logout/me didaftarkan SEBELUM middleware dijalankan
