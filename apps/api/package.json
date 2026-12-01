@@ -1,0 +1,24 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --watch src/index.ts",
+    "build": "bun build src/index.ts --outdir dist --target bun",
+    "start": "bun run src/index.ts",
+    "test": "bun test tests",
+    "db:migrate": "bun run src/db/migrate.ts",
+    "db:seed": "bun run src/seed.ts"
+  },
+  "dependencies": {
+    "hono": "^4",
+    "drizzle-orm": "^0.44",
+    "mysql2": "^3",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31",
+    "bun-types": "latest",
+    "typescript": "^5"
+  }
+}
