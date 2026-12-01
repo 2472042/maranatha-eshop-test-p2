@@ -14,7 +14,8 @@
     "hono": "^4",
     "drizzle-orm": "^0.44",
     "mysql2": "^3",
-    "zod": "^4"
+    "zod": "^4",
+    "shared": "workspace:*"
   },
   "devDependencies": {
     "drizzle-kit": "^0.31",
