@@ -4,6 +4,20 @@ Panduan tugas lanjutan untuk memperdalam proyek ini: test lengkap sesuai **piram
 
 > Semua file test API ada di `apps/api/tests/` (framework `bun:test`). Web (`apps/web`) **belum punya test sama sekali** — itu bagian dari tugasmu.
 
+## Cara Mengerjakan & Mengumpulkan
+
+1. **Fork repo ini** ke akun GitHub kalian, lalu kerjakan di fork kalian sendiri (jangan push ke repo utama).
+2. Lengkapi **unit test lengkap** sesuai tugas 1a di atas (dan bagian lain sesuai arahan dosen/asisten).
+3. Format pengumpulan (kirim sesuai instruksi kelas):
+
+   ```
+   <NIM> - <nama repo> (harus public)
+   ```
+
+   Contoh: `10522001 - toko-online-testing (harus public)`
+
+4. Repo fork **wajib public** dan berisi riwayat commit kalian — repo tanpa commit progres akan dianggap salin-tempel.
+
 ---
 
 ## 1. Test Lengkap Sesuai Piramida
