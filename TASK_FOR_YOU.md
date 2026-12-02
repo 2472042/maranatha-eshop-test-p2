@@ -34,7 +34,7 @@ Piramida testing: banyak **unit test** (cepat, isolasi penuh), sedang **integrat
 
 Target: kode yang **tidak butuh database**. Saat ini semuanya belum punya test unit:
 
-- [ ] `src/lib/order-code.ts` — format `ORD-` + 8 karakter, tanpa `I/O/0/1`, deterministik-nya tidak bisa diuji (pakai `crypto`), jadi uji bentuk & alphabet via regex + loop banyak sampel
+- [ x ] `src/lib/order-code.ts` — format `ORD-` + 8 karakter, tanpa `I/O/0/1`, deterministik-nya tidak bisa diuji (pakai `crypto`), jadi uji bentuk & alphabet via regex + loop banyak sampel
 - [ ] `src/lib/auth.ts` — `adminToken` stabil untuk secret sama, beda untuk secret beda; `adminPasswordMatches` benar/salah, resisten terhadap length mismatch
 - [ ] `src/lib/member-session.ts` — `memberToken(secret, id)` konsisten; `memberIdFromCookie` mengembalikan id yang benar / `null` untuk cookie salah
 - [ ] `src/lib/s3.ts` — `createS3Presigner` via mock/manual: tolak content-type bukan gambar (`INVALID_CONTENT_TYPE`), key berbentuk `products/<uuid>-<nama>`
