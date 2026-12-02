@@ -1,9 +1,10 @@
 services:
+  # ------------------------------------------------------------------ dev deps
   mysql:
     image: mysql:8
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: maranatha
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-maranatha}
     ports:
       - "3306:3306"
     volumes:
@@ -36,6 +37,8 @@ services:
     ports:
       - "9000:9000"
       - "9001:9001"
+    volumes:
+      - minio_data:/data
     profiles: ["dev"]
 
   minio-init:
@@ -51,11 +54,14 @@ services:
       "
     profiles: ["dev"]
 
+  # ------------------------------------------------------------------- deploy
   api:
-    build: ./apps/api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
     environment:
       API_PORT: 8787
-      DATABASE_URL: mysql://root:root@mysql:3306/maranatha
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-root}@mysql:3306/${MYSQL_DATABASE:-maranatha}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
       ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-ganti-dengan-string-acak-panjang}
       SHIPPING_FLAT_FEE: ${SHIPPING_FLAT_FEE:-15000}
@@ -69,28 +75,38 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin}
       S3_PUBLIC_BASE_URL: ${S3_PUBLIC_BASE_URL:-http://localhost:9000/maranatha}
     ports:
-      - "8787:8787"
+      - "8788:8787"
     depends_on:
       mysql:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://localhost:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     profiles: ["deploy"]
 
   web:
-    build: ./apps/web
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
     environment:
       API_INTERNAL_URL: http://api:8787
-      PUBLIC_SHIPPING_FLAT_FEE: ${SHIPPING_FLAT_FEE:-15000}
       PORT: 3000
     ports:
-      - "3000:3000"
+      - "3002:3000"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     profiles: ["deploy"]
 
+  # migrasi + seed sekali saat stack hidup
   migrate-seed:
-    build: ./apps/api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
     environment:
-      DATABASE_URL: mysql://root:root@mysql:3306/maranatha
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-root}@mysql:3306/${MYSQL_DATABASE:-maranatha}
     entrypoint: >
       /bin/sh -c "
       bun run src/db/migrate.ts && bun run src/seed.ts;
@@ -103,9 +119,11 @@ services:
 
 volumes:
   mysql_data:
+  minio_data:
 
 networks:
   default:
+    name: maranatha-net
     ipam:
       config:
-        - subnet: 10.10.10.0/24
+        - subnet: 192.168.96.0/20

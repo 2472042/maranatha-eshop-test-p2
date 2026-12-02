@@ -11,6 +11,7 @@ COPY apps/web apps/web
 
 WORKDIR /app/apps/web
 ENV NODE_ENV=production
+# adapter-bun mewajibkan build dengan runtime bun
 RUN bun run build
 
 EXPOSE 3000
