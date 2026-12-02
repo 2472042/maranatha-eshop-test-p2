@@ -1,48 +1,87 @@
 # Maranatha — Toko Online Sederhana
 
-Toko online monorepo: API Hono + MySQL (Drizzle) dan frontend SvelteKit.
-Pembayaran **manual**: checkout → order `pending` dengan instruksi transfer → admin approve/cancel.
+Toko online contoh untuk belajar full-stack development:
 
-## Struktur
+- **Backend**: Hono (API) + MySQL via Drizzle ORM — port `8787`
+- **Frontend**: SvelteKit — port `5173` (dev)
+- **Pembayaran**: transfer bank **manual** — checkout → order menunggu (`pending`) → admin approve (`paid`) atau cancel
 
-```
-apps/api    Hono API (port 8787), Drizzle + MySQL, admin & member auth, presign upload S3
-apps/web    SvelteKit 3 (port 5173), SSR + cart localStorage, proxy /api di dev
-packages/shared  Tipe & schema zod bersama
-scripts/smoke.sh  E2E smoke (order → approve → paid)
-```
+## Prasyarat
 
-## Jalankan dev
+1. **[Bun](https://bun.sh)** ≥ 1.1 — runtime + package manager (menggantikan Node + npm)
+   ```bash
+   curl -fsSL https://bun.sh/install | bash
+   ```
+2. **Docker** — hanya untuk menjalankan MySQL. (Tidak perlu instal MySQL langsung.)
+
+## Cara Menjalankan (5 langkah)
 
 ```bash
-docker compose up -d mysql          # + --profile dev untuk MinIO
-cp .env.example .env                # sesuaikan
+# 1. Nyalakan database MySQL di Docker
+docker compose up -d mysql
+
+# 2. Salin file environment
+cp .env.example .env
+
+# 3. Install semua dependensi
 bun install
-bun run db:migrate && bun run db:seed
-bun run dev                         # api :8787, web :5173
+
+# 4. Buat tabel + isi data contoh
+bun run db:migrate
+bun run db:seed
+
+# 5. Jalankan aplikasi
+bun run dev
 ```
 
-Admin: `/admin`, password dari `ADMIN_PASSWORD` (default `admin123`).
-Member demo: `demo@maranatha.dev` / `demo1234`.
+Buka **http://localhost:5173** di browser. Selesai!
 
-## Smoke E2E
+> Kalau `bun run dev` dihentikan lalu dijalankan lagi, langkah 4 tidak perlu diulang.
+
+## Akun untuk Mencoba
+
+| Akun | Alamat | Password |
+|---|---|---|
+| Admin | http://localhost:5173/admin | `admin123` (dari `ADMIN_PASSWORD` di `.env`) |
+| Pembeli demo | login di web | email `demo@maranatha.dev` / `demo1234` |
+
+## Alur Belanja
+
+1. Pilih produk → masukkan keranjang → checkout
+2. Order dibuat dengan status **`pending`** + muncul instruksi transfer di halaman `/order/:kode`
+3. Admin buka `/admin` → **approve** → status jadi `paid` (stok produk dikurangi)
+   atau **cancel** → status jadi `cancelled`
+
+> Catatan: total harga **selalu dihitung di server** — angka dari browser tidak dipercaya.
+
+## Struktur Proyek
+
+```
+apps/api         API Hono: products, orders, auth admin & member, upload gambar (S3/MinIO)
+apps/web         SvelteKit: storefront, cart (localStorage), halaman admin
+packages/shared  Tipe & skema zod yang dipakai keduanya
+scripts/smoke.sh Uji E2E cepat: buat order → admin approve → status paid
+docs/            Spesifikasi desain & rencana implementasi
+```
+
+Panduan detail untuk kontributor ada di [AGENTS.md](AGENTS.md).
+Daftar tugas latihan (testing & CI/CD) ada di [TASK_FOR_YOU.md](TASK_FOR_YOU.md).
+
+## Menjalankan Test API
+
+Test butuh database MySQL kedua (port `3308`), sudah disiapkan di docker-compose:
 
 ```bash
-scripts/smoke.sh http://localhost:5173   # atau URL deploy
+docker compose up -d mysql-test
+cd apps/api && bun test
 ```
 
-## Deploy Docker
+## Deploy dengan Docker (opsional)
 
 ```bash
 docker compose --profile deploy build
-docker compose --profile deploy up -d         # mysql + api + web + migrate-seed
-docker compose --profile dev up -d minio minio-init   # jika pakai upload gambar
+docker compose --profile deploy up -d   # web di :3002, api di :8788
 ```
 
-Web di :3000, API di :8787. `migrate-seed` berjalan sekali saat start.
-
-## Alur order
-
-1. Belanja → cart (localStorage) → checkout → `POST /api/orders`
-2. Stok dikurangi saat order dibuat; status `pending`, instruksi transfer muncul di `/order/:code`
-3. Admin approve → `paid`; cancel → stok dikembalikan
+`migrate-seed` otomatis berjalan sekali saat start. Untuk fitur upload gambar:
+`docker compose --profile dev up -d minio minio-init`
