@@ -7,6 +7,7 @@ import { seed } from "../src/seed";
 export const TEST_URL = "mysql://root:root@localhost:3308/maranatha_test";
 
 let pool: Pool;
+let testDbSetupPromise: Promise<void> | null = null;
 
 export async function setupTestDb() {
   process.env.DATABASE_URL = TEST_URL;
