@@ -102,20 +102,20 @@ jobs:
       - run: cd apps/api && bun test
 ```
 
-- [ ] Tambahkan step typecheck: `bunx tsc --noEmit -p apps/api` (belum ada script-nya — tambahkan `typecheck` di `apps/api/package.json` dan root)
-- [ ] Job yang sama juga jalankan `bun run check --filter web` (svelte-check) atau pisah job `web`
-- [ ] Cache: `actions/setup-bun` + cache `~/.bun/install/cache`
+- [x] Tambahkan step typecheck: `bunx tsc --noEmit -p apps/api` (belum ada script-nya — tambahkan `typecheck` di `apps/api/package.json` dan root)
+- [x] Job yang sama juga jalankan `bun run check --filter web` (svelte-check) atau pisah job `web`
+- [x] Cache: `actions/setup-bun` + cache `~/.bun/install/cache`
 
 ### 2b. E2E Playwright (job terpisah)
 
-- [ ] Job `e2e`: nyalakan mysql (service), jalankan `bun run db:migrate && db:seed`, jalankan `bun run dev` di background (atau pakai `webServer` config Playwright), `bunx playwright test`
-- [ ] Upload artifact screenshot/trace saat gagal (`actions/upload-artifact`, `if: failure()`)
+- [x] Job `e2e`: nyalakan mysql (service), jalankan `bun run db:migrate && db:seed`, jalankan `bun run dev` di background (atau pakai `webServer` config Playwright), `bunx playwright test`
+- [x] Upload artifact screenshot/trace saat gagal (`actions/upload-artifact`, `if: failure()`)
 
 ### 2c. CD (opsional, tingkat lanjut)
 
-- [ ] Build & push image Docker ke GHCR saat push ke `main`: build `apps/api/Dockerfile` dan `apps/web/Dockerfile` (tag: `sha` + `latest`)
-- [ ] (Jika ada server) deploy via SSH atau dokumentasikan `docker compose --profile deploy up -d` sebagai langkah manual
-- [ ] Badge status CI di README
+- [x] Build & push image Docker ke GHCR saat push ke `main`: build `apps/api/Dockerfile` dan `apps/web/Dockerfile` (tag: `sha` + `latest`)
+- [x] (Jika ada server) deploy via SSH atau dokumentasikan `docker compose --profile deploy up -d` sebagai langkah manual
+- [x] Badge status CI di README
 
 ### Definisi selesai
 
