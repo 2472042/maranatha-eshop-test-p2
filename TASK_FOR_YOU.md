@@ -119,8 +119,8 @@ jobs:
 
 ### Definisi selesai
 
-- [ ] PR apa pun memicu CI hijau tanpa setup manual
-- [ ] CI gagal jelas (langkah mana yang merah) dan cepat (< 5 menit total)
+- [x] PR apa pun memicu CI hijau tanpa setup manual
+- [x] CI gagal jelas (langkah mana yang merah) dan cepat (< 5 menit total)
 
 ---
 
@@ -128,18 +128,18 @@ jobs:
 
 Buat `docs/testing.md` (Bahasa Indonesia, konsisten dengan repo):
 
-- [ ] **Peta test**: tabel file test → apa yang diuji → jenis (unit/integration/E2E) → kebutuhan (DB? jaringan?)
-- [ ] **Cara menjalankan**: per jenis (`bun test`, filter file, `bunx playwright test`), prasyarat (`docker compose up -d mysql-test`), variabel env yang relevan (`DATABASE_URL_TEST`, port `3308`)
-- [ ] **Cara menulis test baru**: pola `buildApp` + `app.request`, `resetToSeed`, forging token — salin contoh dari `tests/admin-auth.test.ts`; pola Playwright dari `apps/web/e2e/`
-- [ ] **Konvensi penamaan & struktur**: `tests/unit/*.test.ts` vs `tests/*.test.ts`, `*.spec.ts` untuk Playwright
-- [ ] **Kontrak error**: daftar kode error (`VALIDATION`, `OUT_OF_STOCK`, dst.) + bentuk `{ error: "CODE" }` yang harus di-assert persis
-- [ ] **Pemecahan masalah umum**: `ER_ACCESS_DENIED`, migrasi tidak ditemukan (jalankan dari `apps/api`), port 3308 bentrok, test flaky
-- [ ] Tautkan `docs/testing.md` dari README dan `AGENTS.md`
+- [x] **Peta test**: tabel file test → apa yang diuji → jenis (unit/integration/E2E) → kebutuhan (DB? jaringan?)
+- [x] **Cara menjalankan**: per jenis (`bun test`, filter file, `bunx playwright test`), prasyarat (`docker compose up -d mysql-test`), variabel env yang relevan (`DATABASE_URL_TEST`, port `3308`)
+- [x] **Cara menulis test baru**: pola `buildApp` + `app.request`, `resetToSeed`, forging token — salin contoh dari `tests/admin-auth.test.ts`; pola Playwright dari `apps/web/e2e/`
+- [x] **Konvensi penamaan & struktur**: `tests/unit/*.test.ts` vs `tests/*.test.ts`, `*.spec.ts` untuk Playwright
+- [x] **Kontrak error**: daftar kode error (`VALIDATION`, `OUT_OF_STOCK`, dst.) + bentuk `{ error: "CODE" }` yang harus di-assert persis
+- [x] **Pemecahan masalah umum**: `ER_ACCESS_DENIED`, migrasi tidak ditemukan (jalankan dari `apps/api`), port 3308 bentrok, test flaky
+- [x] Tautkan `docs/testing.md` dari README dan `AGENTS.md`
 
 ### Definisi selesai
 
-- [ ] Mahasiswa baru bisa menjalankan & menambah test hanya dengan membaca `docs/testing.md` tanpa bertanya
-- [ ] Tidak ada informasi yang bertentangan dengan perilaku kode aktual (verifikasi setiap klaim dengan test yang berjalan)
+- [x] Mahasiswa baru bisa menjalankan & menambah test hanya dengan membaca `docs/testing.md` tanpa bertanya
+- [x] Tidak ada informasi yang bertentangan dengan perilaku kode aktual (verifikasi setiap klaim dengan test yang berjalan)
 
 ---
 

@@ -14,7 +14,7 @@ bun run db:migrate && bun run db:seed              # from repo root
 bun run dev                                        # api :8787 + web :5173 (Vite proxies /api)
 cd apps/api && bun test                            # preferred; see Testing & QA
 bun run build                                      # build all workspaces (shared has none)
-bun run check --filter web                         # svelte-check — the repo's only typecheck
+bun run --filter web check                         # svelte-check (web); API: bun run typecheck
 scripts/smoke.sh http://localhost:5173             # E2E: order → admin approve → paid
 ```
 
@@ -92,11 +92,13 @@ browser ──/api/*──▶ SvelteKit (Vite dev proxy or hooks.server.ts rever
 - **Bun is the required runtime** (`engines.bun >=1.1`), for dev, tests, and Docker (`oven/bun:1`); SvelteKit uses adapter-bun (SSR server `apps/web/build/index.js`).
 - **Single package manager**: Bun only; keep `bun.lock` committed (Docker installs use `--frozen-lockfile`).
 - `apps/web/.npmrc` has `engine-strict=true`. Dockerfiles copy `package.json` files + `bun.lock` before installing, then copy sources — preserve that layer order.
-- No CI config in repo; verification is local tests + `scripts/smoke.sh`.
+- CI: `.github/workflows/ci.yml` (typecheck, unit, integration, svelte-check, Playwright E2E, GHCR images on `main`); `scripts/smoke.sh` remains a manual smoke check.
 
 ## Testing & QA
 
-- Framework: `bun:test` (`apps/api/tests/`, ~8 files); run `cd apps/api && bun test`. The root `bun run test` runs `bun test apps/api/tests` but `runMigrations()` resolves `./drizzle` from cwd, so **run tests from `apps/api`** to avoid a missing-migrations failure.
-- Tests hit **real MySQL** (`mysql-test` container, DSN hardcoded `mysql://root:root@localhost:3308/maranatha_test` in `tests/setup.ts`): full migrations + seed on `beforeAll`, `resetToSeed()` (`DELETE` + re-seed) between state-sensitive cases. No coverage tooling, no Playwright/E2E in-repo (only `scripts/smoke.sh`).
+- Full guide (Indonesian): **[docs/testing.md](docs/testing.md)** — test map, how to run/write unit, integration and Playwright E2E tests, error contract, troubleshooting.
+
+- Framework: `bun:test` (`apps/api/tests/` integration + `apps/api/tests/unit/` unit); run `cd apps/api && bun test`. The root `bun run test` runs `bun test apps/api/tests` but `runMigrations()` resolves `./drizzle` from cwd, so **run tests from `apps/api`** to avoid a missing-migrations failure.
+- Tests hit **real MySQL** (`mysql-test` container, DSN hardcoded `mysql://root:root@localhost:3308/maranatha_test` in `tests/setup.ts`): full migrations + seed on `beforeAll`, `resetToSeed()` (`DELETE` + re-seed) between state-sensitive cases. No coverage tooling. E2E: Playwright in `apps/web/e2e/` (`cd apps/web && bunx playwright test`, uses the dev DB on :3306).
 - Pattern: `buildApp({...}).request(path, init)` — add new API tests this way, asserting exact `{ error: "CODE" }` bodies and cookie behavior.
-- Run `bun run check --filter web` (svelte-check) after touching web code; no equivalent exists for API — rely on editor diagnostics or `tsc --noEmit -p apps/api` if needed.
+- Run `bun run --filter web check` (svelte-check) after touching web code and `bun run typecheck` (tsc for `apps/api`) after touching API code.

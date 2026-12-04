@@ -71,6 +71,8 @@ Daftar tugas latihan (testing & CI/CD) ada di [TASK_FOR_YOU.md](TASK_FOR_YOU.md)
 
 ## Menjalankan Test API
 
+Panduan lengkap (unit, integration, E2E Playwright, cara menulis test, kontrak error, pemecahan masalah): **[docs/testing.md](docs/testing.md)**.
+
 Test butuh database MySQL kedua (port `3308`), sudah disiapkan di docker-compose:
 
 ```bash
